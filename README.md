@@ -87,6 +87,13 @@ python src/charts.py       # -> outputs/charts/*.png
 jupyter nbconvert --to notebook --execute --inplace notebooks/upi_mdr_analysis.ipynb
 ```
 
+## Optional: Power BI dashboard
+
+`powerbi/` has an import-ready data export (`upi_mdr_powerbi_data.xlsx`) and a step-by-step
+build guide (`powerbi/README.md`) for a Power BI dashboard mirroring the 4 charts above, plus
+a scenario-range view the static PNGs don't show. Regenerate the export anytime with
+`python src/export_powerbi.py`.
+
 ## Next steps
 
 - Secondary analysis (P2P vs P2M trend, ticket-size trend, before/after check) is partly
