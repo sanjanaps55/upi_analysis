@@ -10,7 +10,7 @@ Excel/README outputs always show the full range, never a single point estimate.
 ## Inputs taken directly from the cleaned NPCI data (not assumptions)
 
 - **P2M value and volume, Jul–Sep 2026 average** (query 6 in `sql/analysis.sql`): the last
-  3 full months before the 15 Oct 2026 MDR start date.
+  3 full months before the planned 15 Oct 2026 start (since postponed).
   - Volume: 15,236.99 Mn/month
   - Value: ₹8,96,307 crore/month
 - **UPI operating cost**: ₹20,700 crore/year (PolicyCircle, cited in the build spec — not

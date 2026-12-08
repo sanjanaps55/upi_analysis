@@ -1,10 +1,14 @@
 # Who pays for "free" UPI?
 
-Sizing the impact of India's 0.4% UPI merchant fee (MDR), effective 15 Oct 2026.
+Sizing the impact of India's 0.4% UPI merchant fee (MDR), proposed for 15 Oct 2026 and since postponed.
+
+> **Update, December 2026:** the fee was postponed and has not started; no official date has
+> been announced. The payment-size shares and revenue figures below are superseded by
+> `src/questions_1_to_4.py`.
 
 ## Question
 
-From 15 October 2026, NPCI charges a **0.4% merchant fee (MDR)** on person-to-merchant
+NPCI had planned that from 15 October 2026 it would charge a **0.4% merchant fee (MDR)** on person-to-merchant
 (P2M) UPI payments above ₹2,000, capped at ₹300 per transaction — ending six years of zero
 MDR on UPI. This is **not a tax on UPI and customers pay nothing**: it's a fee charged to
 merchants, and P2P transfers plus small merchants receiving up to ₹1 lakh/month via UPI QR
@@ -66,11 +70,10 @@ big enough to push merchants and customers away from UPI?
 - **The 53% switching figure is a stated-intent survey ceiling (LocalCircles/Inc42), not a
   behavioural forecast.** Real switching is very likely lower; it's used here as an explicit
   upper bound, not a prediction.
-- **October 2026 is early/provisional.** The MDR took effect mid-month (15 Oct), so October
-  is a partial transition month, and November 2026 data was not yet available at the time of
-  this build (latest month: Oct 2026).
+- **There is no post-fee data.** The MDR was postponed before its 15 Oct 2026 start date.
+  The latest month in this build is Oct 2026, which is provisional.
 - **Data is aggregated at the national, monthly level** — this can show correlation (e.g.
-  P2M volume growth after 15 Oct) but can't prove the MDR caused any change, and can't
+  P2M volume growth) but can't show the effect of a fee that has not started, and can't
   distinguish exempt small merchants from larger ones within the P2M total.
 - 18% GST on the MDR is modelled on top of NPCI's own revenue to show the merchant's total
   cost; GST-registered merchants can recover it as input tax credit, so it's a pass-through
@@ -89,17 +92,16 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/upi_mdr_analysis.i
 
 ## Optional: Power BI dashboard
 
-`powerbi/` has an import-ready data export (`upi_mdr_powerbi_data.xlsx`) and a step-by-step
-build guide (`powerbi/README.md`) for a Power BI dashboard mirroring the 4 charts above, plus
-a scenario-range view the static PNGs don't show. Regenerate the export anytime with
-`python src/export_powerbi.py`.
+In Power BI Desktop, load **only** `powerbi/upi_mdr_powerbi_data.xlsx` (Get data > Excel
+workbook, tick all six sheets, Load). Follow `powerbi/README.md` to build the three pages.
+Regenerate the file with `python src/export_powerbi.py`.
 
 ## Next steps
 
 - Secondary analysis (P2P vs P2M trend, ticket-size trend, before/after check) is partly
   covered in `sql/analysis.sql` (queries 4, 1, 8) but limited by the ticket-size data gap.
 - With transaction-level data (not just aggregated monthly totals), the next step would be
-  comparing MDR-affected and exempt merchants' UPI usage before and after 15 Oct 2026 directly,
+  comparing MDR-affected and exempt merchants' UPI usage before and after the fee starts,
   rather than inferring it from assumption ranges.
 - RBI Payment System Indicators and PhonePe Pulse (state/district detail) were left out to
   keep this build inside its ~2-hour scope — both are optional extensions.

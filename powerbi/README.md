@@ -1,93 +1,76 @@
-# Power BI dashboard (optional add-on)
+# Power BI dashboard
 
-This folder holds an import-ready data package for a Power BI dashboard, built on top of
-the same cleaned data and model used in the rest of this repo (`data/clean/`,
-`src/mdr_model.py`). Power BI Desktop is a Windows GUI application with no reliable
-scriptable file format, so this was **not** auto-generated as a `.pbix` — follow the steps
-below in Power BI Desktop (free download: powerbi.microsoft.com/desktop) to build it.
-Regenerate the data at any time with `python src/export_powerbi.py`.
+## Which file to load
 
-## 1. Load the data
+**Load only this one file:**
 
-1. Open Power BI Desktop -> **Get Data** -> **Excel workbook** -> select
-   `powerbi/upi_mdr_powerbi_data.xlsx`.
-2. In the Navigator, tick all 5 sheets and click **Load** (not Transform — the data is
-   already clean):
-   - `upi_monthly` — month, volume_mn, value_cr, banks_live, is_provisional
-   - `upi_p2p_p2m` — month, type (P2P/P2M), volume_mn, value_cr, is_provisional
-   - `upi_ticket_size` — single sourced snapshot (see `docs/data_issues.md`)
-   - `mdr_sizing` — one row per scenario (low/base/high) with revenue, GST, and each
-     scenario's share of P2M total (`volume_share_of_p2m_pct`, `value_share_of_p2m_pct`)
-   - `switching_scenarios` — one row per switch rate (0%/10%/30%/53%)
-3. In **Model view**, draw a relationship from `upi_monthly[month]` to
-   `upi_p2p_p2m[month]` (one-to-many). The other three tables don't need relationships —
-   they're small, self-contained scenario tables.
-
-## 2. Measures (Modeling -> New measure)
-
-```DAX
-Avg Ticket Size (Rs) = DIVIDE(SUM(upi_monthly[value_cr]) * 10, SUM(upi_monthly[volume_mn]))
-
-P2M Volume Share % =
-DIVIDE(
-    CALCULATE(SUM(upi_p2p_p2m[volume_mn]), upi_p2p_p2m[type] = "P2M"),
-    SUM(upi_p2p_p2m[volume_mn])
-) * 100
-
-P2M Value Share % =
-DIVIDE(
-    CALCULATE(SUM(upi_p2p_p2m[value_cr]), upi_p2p_p2m[type] = "P2M"),
-    SUM(upi_p2p_p2m[value_cr])
-) * 100
-
-Operating Cost (Rs cr) = 20700
+```
+C:\visual codes\Projects\upi_payments\powerbi\upi_mdr_powerbi_data.xlsx
 ```
 
-## 3. Pages and visuals (mirrors `outputs/charts/*.png`)
+It already contains all the data the dashboard needs. Do **not** load the CSV files in
+`data/`, the JSON or PDF files in `data/raw/`, or the Excel files in `outputs/`.
 
-**Page 1 — UPI Growth**
-- Line chart: X = `upi_monthly[month]`, Y = `upi_monthly[volume_mn]`.
-- Add `[Avg Ticket Size (Rs)]` as a second line on a secondary axis (Format -> Y-axis ->
-  add series, set to secondary axis).
-- Title: "UPI volume keeps growing while the average ticket size shrinks".
+## How to load it
 
-**Page 2 — P2P vs P2M**
-- Line chart: X = `upi_monthly[month]` (via the relationship), Y = `[P2M Volume Share %]`
-  and `[P2M Value Share %]` as two measures on the same axis (0-100%).
-- Title: "Merchant payments (P2M) lead on volume but not on value".
+1. Open **Power BI Desktop**.
+2. On the **Home** tab, click **Get data**, then **Excel workbook**.
+3. Paste the path above into the **File name** box and click **Open**.
+4. In the **Navigator** window, tick all six sheets listed below.
+5. Click **Load**.
 
-**Page 3 — MDR segment (headline)**
-- Clustered bar chart: X = `mdr_sizing[scenario]` (low/base/high), Y = both
-  `mdr_sizing[volume_share_of_p2m_pct]` and `mdr_sizing[value_share_of_p2m_pct]`.
-- This shows the sensitivity range directly — a step up from the static PNG, which only
-  shows the base case.
-- Title: "The MDR hits a small slice of transactions but a bigger slice of value".
+You should now see six tables in the **Data** pane on the right. No relationships between
+tables are needed. If Power BI creates some automatically, delete them in **Model view**.
 
-**Page 4 — Switching scenarios**
-- Bar chart: X = `switching_scenarios[switch_rate_pct]`,
-  Y = `switching_scenarios[annual_mdr_revenue_left_cr]`.
-- Add a constant reference line at `[Operating Cost (Rs cr)]` (Format pane -> Analytics ->
-  Constant line, or plot it as a second measure).
-- Title: "More switching means less revenue — the fee could partly defeat itself".
+| Sheet to tick | One row is |
+|---|---|
+| `upi_monthly` | a month of all UPI (volume in millions, value in Rs crore) |
+| `p2p_p2m` | a month of personal (P2P) or merchant (P2M) payments |
+| `merchant_size` | a month and size band of merchant payments (Aug and Sep 2026 only) |
+| `merchant_categories` | a business category, with its fee type (month unconfirmed) |
+| `revenue_scenarios` | low, base or high case |
+| `avoidance_scenarios` | a share of payments avoiding the fee |
 
-**Optional KPI card row** (top of page 1): base-case `total_annual_revenue_cr` and
-`share_of_operating_cost_pct` from `mdr_sizing` (filter to `scenario = "base"`).
+The fee has been postponed, so label all revenue as "if the fee applied at Sep 2026 volumes".
 
-## 4. Publish for the resume link
+If the data changes, run `python src/export_powerbi.py` from the project folder, then click
+**Refresh** in Power BI. Close the Excel file before running the script.
 
-1. **Home -> Publish** -> sign in / pick a workspace -> publish.
-2. In the Power BI Service, open the report -> **File -> Publish to web** (or **Share** for
-   a workspace link if you don't want it fully public).
-3. Copy the link — this is all public NPCI statistics and model assumptions already in this
-   public GitHub repo, so there's nothing sensitive in making it public.
-4. Add the link to the README's resume bullet / interview prep section.
+## Page 1: How big is UPI?
 
-## Notes
+| Visual | Fields |
+|---|---|
+| Line chart | X `upi_monthly[month]`, Y `volume_mn` |
+| Line chart | X `upi_monthly[month]`, Y `value_cr` |
+| Stacked column | X `p2p_p2m[month]`, Y `volume_mn`, Legend `type` |
 
-- `upi_ticket_size` is a single sourced data point, not a monthly series — see
-  `docs/data_issues.md`. Don't chart it as a time trend.
-- `mdr_sizing` and `switching_scenarios` are static scenario tables (3 and 4 rows), not
-  time series — Power BI will try to auto-detect a date hierarchy on any column that looks
-  date-like; if `month` in `upi_monthly`/`upi_p2p_p2m` gets auto-converted to a date
-  hierarchy you don't want, right-click the field -> **remove date hierarchy** for cleaner
-  month-by-month axes matching the PNG charts.
+## Page 2: Who is affected?
+
+| Visual | Fields |
+|---|---|
+| 100% stacked bar (count) | Y `merchant_size[month]`, X `volume_mn`, Legend `band` |
+| 100% stacked bar (value) | Y `merchant_size[month]`, X `value_cr`, Legend `band` |
+| Donut | Legend `merchant_categories[fee_group]`, Values `value_cr` |
+| Table | `description`, `fee_group`, `value_cr`, `average_payment_rupees` |
+
+Note on the page: categories cover all payment sizes, not just payments above Rs 2,000.
+
+## Page 3: Can the fee cover the cost?
+
+| Visual | Fields |
+|---|---|
+| Clustered column | X `revenue_scenarios[scenario]`, Y `annual_revenue_cr` and `cost_cr` |
+| Table | `scenario`, `full_fee_share`, `cost_covered_pct`, both break-even columns |
+| Clustered column | X `avoidance_scenarios[avoided_pct]`, Y `annual_revenue_cr` and `cost_cr` |
+
+Note on the page: `full_fee_share` is an assumption, and Rs 20,700 crore is an estimate.
+
+If Power BI turns a month into a year/quarter hierarchy, click the arrow on the axis field
+and pick `month` instead of **Date Hierarchy**.
+
+## Sources
+
+- NPCI UPI statistics: https://www.npci.org.in/product/ecosystem-statistics/upi
+- Payment sizes: https://dataful.in/datasets/24392/ (free preview rows)
+- Growth since 2024, RBI Payment Systems Report, Dec 2024:
+  https://rbidocs.rbi.org.in/rdocs/Publications/PDFs/PSR270120251BEE95CF47F2426B9740075D405FA070.PDF

@@ -110,8 +110,8 @@ ORDER BY volume_rank;
 
 -- ============================================================================
 -- 8. Before/after (optional): Oct-Nov 2026 vs the 3-month pre-MDR trend
---    (Jul-Sep 2026) for P2M. The MDR took effect 15 Oct 2026, so October is a
---    half-month transition and should be labelled early/provisional; November
+--    (Jul-Sep 2026) for P2M. The MDR was planned for 15 Oct 2026 but postponed, so October is NOT
+--    a post-fee month. It is provisional; November
 --    data is not yet available in this collection (latest month is Oct 2026).
 -- ============================================================================
 WITH pre_mdr AS (
@@ -132,6 +132,6 @@ SELECT
     post_mdr.value_cr,
     pre_mdr.avg_value_cr AS pre_mdr_avg_value_cr,
     ROUND(100.0 * (post_mdr.value_cr - pre_mdr.avg_value_cr) / pre_mdr.avg_value_cr, 2) AS value_change_pct,
-    'early/provisional -- MDR effective mid-month, one post-MDR month in scope' AS note
+    'provisional -- MDR postponed, so this is not a post-fee comparison' AS note
 FROM post_mdr, pre_mdr
 ORDER BY post_mdr.month;

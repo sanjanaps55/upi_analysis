@@ -1,0 +1,31 @@
+mcc,description,volume_mn,value_cr,fee_group
+5411,Groceries and supermarkets,3980.79,93495.10,standard 0.4%
+5814,Fast food restaurants,1508.47,19606.71,standard 0.4%
+5812,Eating places and restaurants,1253.67,23540.20,standard 0.4%
+4814,Telecommunication services,821.16,23865.54,flat Rs 5
+5541,Service stations,761.95,46933.29,flat Rs 5
+5462,Bakeries,492.41,7783.09,standard 0.4%
+5993,Cigar shops and stands,483.90,3389.00,standard 0.4%
+5912,Drug stores and pharmacies,321.50,13258.28,standard 0.4%
+5451,Dairies,267.92,6678.67,standard 0.4%
+7322,Debt collection agencies,259.48,90797.04,rule unclear
+5412,Purchase of digital gold,254.90,3161.94,standard 0.4%
+5921,"Beer, wine and liquor shops",231.65,9937.63,standard 0.4%
+5441,"Candy, nut and confectionery shops",148.86,3479.79,standard 0.4%
+5262,Online marketplaces,147.54,8457.05,standard 0.4%
+4900,"Utilities electric, gas, water, sanitary",135.50,22271.21,rule unclear
+5422,Meat provisioners,134.66,4734.91,standard 0.4%
+5651,Family clothing shops,129.49,13817.56,standard 0.4%
+9399,Government services,123.10,9462.75,rule unclear
+5331,Variety stores,116.04,4955.98,standard 0.4%
+7230,Beauty and barber shops,98.44,2962.93,standard 0.4%
+5691,Clothing shops,93.31,12319.11,standard 0.4%
+5813,Drinking places,90.50,3724.29,standard 0.4%
+7622,Electronics repair shops,87.31,2498.17,standard 0.4%
+5311,Department stores,86.92,5766.41,standard 0.4%
+6211,Securities brokers and dealers,85.61,61734.73,0.02%
+5732,Electronics shops,85.29,11776.89,standard 0.4%
+5137,Uniforms and clothing,82.83,9013.66,standard 0.4%
+5815,"Digital goods: media, books",75.90,1895.77,standard 0.4%
+5977,Cosmetic stores,71.54,3789.80,standard 0.4%
+,Others,3051.11,435224.88,unknown (Others)
