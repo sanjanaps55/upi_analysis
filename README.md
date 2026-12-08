@@ -1,107 +1,124 @@
 # Who pays for "free" UPI?
 
-Sizing the impact of India's 0.4% UPI merchant fee (MDR), proposed for 15 Oct 2026 and since postponed.
+Can India's proposed 0.4% UPI merchant fee (MDR) cover the cost of running merchant payments?
 
-> **Update, December 2026:** the fee was postponed and has not started; no official date has
-> been announced. The payment-size shares and revenue figures below are superseded by
-> `src/questions_1_to_4.py`.
+**Status (December 2026):** the fee was due on 15 October 2026 and was
+[postponed](https://www.medianama.com/2026/10/223-npci-delays-upi-mdr-festive-season/). It
+has not started. Every revenue figure here is an estimate of what it *would* raise.
 
-## Question
+## Answer
 
-NPCI had planned that from 15 October 2026 it would charge a **0.4% merchant fee (MDR)** on person-to-merchant
-(P2M) UPI payments above ₹2,000, capped at ₹300 per transaction — ending six years of zero
-MDR on UPI. This is **not a tax on UPI and customers pay nothing**: it's a fee charged to
-merchants, and P2P transfers plus small merchants receiving up to ₹1 lakh/month via UPI QR
-stay exempt. The new fee applies to only a small share of UPI transactions. Is that share
-big enough to fund the system (UPI's estimated ₹20,700 crore/year operating cost), and is it
-big enough to push merchants and customers away from UPI?
+- **4% of merchant payments carry 67% of merchant payment value.** These are the payments
+  above ₹2,000: about 61 crore payments worth ₹5.94 lakh crore in September 2026.
+- **The fee would cover about 71% of the cost** in the base case: about ₹14,700 crore a year
+  against an estimated ₹20,700 crore (range ₹10,700–18,400 crore, or 52%–89%).
+- **Break-even could take about 1.8 years** of growth in the base case, or 3.6 years if cost
+  also rises 10% a year.
 
-## Key findings
+The share of payments that would pay the full fee is **assumed**, not measured.
 
-- **Merchant payments above ₹2,000 are a small slice of transactions but a much bigger
-  slice of value.** Under this project's base-case assumption (NPCI does not publish a
-  monthly ticket-size series — see Limitations), payments above ₹2,000 are an estimated
-  **~10% of P2M transaction volume but ~35% of P2M value** (Jul–Sep 2026 average).
-- **The MDR could raise roughly ₹13,600 crore a year in the base case** (range **₹8,650 –
-  18,630 crore**, low/base/high assumptions) — covering **~66%** of UPI's ₹20,700 crore
-  annual operating cost in the base case (range **42% – 90%**).
-- **If customers or merchants switch away, revenue drops faster than the switching rate
-  itself would suggest**, because the fee only applies to the segment that's switching: at
-  the LocalCircles survey's 53% stated-intent ceiling, annual revenue falls to an estimated
-  **₹6,390 crore (~31% of the operating cost)** — down from ₹13,600 crore at 0% switching.
-  The fee could partly defeat itself.
+## The fee
 
-## Charts
+For merchant payments above ₹2,000, as
+[reported from NPCI's FAQ](https://www.scconline.com/blog/post/2026/09/16/npci-released-upi-mdr-faqs-explained/):
 
-**1. UPI keeps growing while the average ticket size shrinks**
-![UPI growth](outputs/charts/01_upi_growth.png)
+| Business or payment | Fee |
+|---|---|
+| Most merchants | 0.4%, at most ₹300 |
+| Railways, telecom, insurance, fuel and other notified categories | Flat ₹5 |
+| Mutual funds, stockbrokers, investment platforms | 0.02%, at most ₹300 |
+| Education | Reduced or capped rate |
+| Small merchants receiving up to ₹1 lakh a month by UPI QR | Nothing |
+| Payments of ₹2,000 or less, and personal transfers | Nothing |
 
-**2. P2M leads on transaction count, P2P leads on rupee value**
-![P2P vs P2M](outputs/charts/02_p2p_vs_p2m.png)
+Customers are not meant to pay it.
 
-**3. The MDR-affected segment: small share of transactions, bigger share of value (headline chart)**
-![MDR segment](outputs/charts/03_mdr_segment.png)
+## Dashboard (Power BI)
 
-**4. More switching, less revenue — the fee could partly defeat itself**
-![Scenarios](outputs/charts/04_scenarios.png)
+### How big is UPI?
+
+![UPI payments per month](outputs/dashboard/1_payments_per_month.png)
+
+![UPI value per month](outputs/dashboard/2_value_per_month.png)
+
+Personal (P2P) and merchant (P2M) payments:
+
+![Personal vs merchant payments](outputs/dashboard/3_p2p_vs_p2m.png)
+
+### Who is affected?
+
+![Share of merchant payments by size, count](outputs/dashboard/4_count_by_size.png)
+
+![Share of merchant payments by size, value](outputs/dashboard/5_value_by_size.png)
+
+### Can the fee cover the cost?
+
+Estimated at September 2026 volumes, in ₹ crore a year:
+
+![Fee revenue vs cost](outputs/dashboard/6_revenue_vs_cost.png)
+
+![Cost covered and years to break even](outputs/dashboard/7_break_even_table.png)
 
 ## Method
 
-- **Data**: NPCI UPI Ecosystem & Product Statistics, April 2024 – October 2026 (31 months),
-  collected from NPCI's own JSON endpoints via a browser session (plain scripted requests are
-  blocked — see `docs/data_issues.md`).
-- **Cleaning**: `src/clean.py` builds tidy monthly CSVs in `data/clean/`, reconciling P2P +
-  P2M volume against NPCI's reported total for every month (all within 1%).
-- **SQL**: `sql/analysis.sql` — 8 queries in DuckDB covering monthly trend, MoM/YoY growth
-  (`LAG()`), rolling averages, P2P/P2M share, ticket-size mix, the MDR segment base, record
-  months (`RANK()`), and an early before/after check.
-- **Model**: `src/mdr_model.py` sizes the MDR-eligible P2M segment and annual revenue under
-  low/base/high assumptions, then models 0%/10%/30%/53% switching scenarios.
-- **Tools**: Python, pandas, DuckDB, Matplotlib, Jupyter, openpyxl.
+1. **Collect:** monthly UPI totals (April 2024 – October 2026) and merchant categories from
+   [NPCI](https://www.npci.org.in/product/ecosystem-statistics/upi); payment-size figures for
+   August and September 2026 from the free preview of
+   [Dataful 24392](https://dataful.in/datasets/24392/); 2024 payment counts from the
+   [RBI Payment Systems Report](https://rbidocs.rbi.org.in/rdocs/Publications/PDFs/PSR270120251BEE95CF47F2426B9740075D405FA070.PDF).
+2. **Clean and check:** the payment-size figures match NPCI's merchant totals within 1%.
+3. **Model:** `src/questions_1_to_4.py` estimates revenue and break-even.
+4. **Visualise:** Power BI.
 
-## Assumptions and limitations
+Assumptions are listed in [docs/assumptions.md](docs/assumptions.md), and a one-page version
+of the findings is in [docs/summary.md](docs/summary.md).
 
-- **NPCI does not publish a monthly transaction-value-bucket (ticket-size) series.** The
-  share of P2M value/volume above ₹2,000, the share going to exempt small merchants, the
-  share in flat-₹5 categories, and the revenue lost to the ₹300 cap are therefore all
-  **low/base/high assumptions**, not measured figures — every one is documented with its
-  reasoning in `docs/assumptions.md`. Treat all revenue figures as a *range*, not a precise
-  number.
-- **The 53% switching figure is a stated-intent survey ceiling (LocalCircles/Inc42), not a
-  behavioural forecast.** Real switching is very likely lower; it's used here as an explicit
-  upper bound, not a prediction.
-- **There is no post-fee data.** The MDR was postponed before its 15 Oct 2026 start date.
-  The latest month in this build is Oct 2026, which is provisional.
-- **Data is aggregated at the national, monthly level** — this can show correlation (e.g.
-  P2M volume growth) but can't show the effect of a fee that has not started, and can't
-  distinguish exempt small merchants from larger ones within the P2M total.
-- 18% GST on the MDR is modelled on top of NPCI's own revenue to show the merchant's total
-  cost; GST-registered merchants can recover it as input tax credit, so it's a pass-through
-  cost for them, not shown as part of NPCI's ₹13,600 crore estimate.
+## Limitations
+
+- **Who pays the full fee is the main unknown.** 40% / 53% / 65% of value above ₹2,000 is used.
+  The base is roughly one
+  [independent estimate](https://thurro.com/the-upi-mdr-pool-is-about-%E2%82%B91000-crore-a-month-and-two-thirds-of-it-sits-where-nobody-can-see-it/);
+  low and high are judgement. About 75% would be needed to cover the cost today.
+- **Merchant categories cannot settle it.** 45% of merchant value is "Others", the table has no
+  payment-size split, and its month is unconfirmed (NPCI's month selector did not change the figures).
+- **Flat ₹5 and 0.02% fees are left out** of the revenue estimate.
+- **₹20,700 crore is an estimate** of industry spending on merchant payments,
+  [not an audited cost](https://www.millenniumpost.in/business/upi-fee-why-govt-is-putting-a-price-on-big-merchant-payments-676217).
+- **Break-even is a simple growth calculation**, not a forecast. It uses 21% yearly growth in the
+  number of large merchant payments and assumes nobody avoids the fee.
+- **This is not a profit estimate.** The fee is shared among banks and payment apps, and their
+  costs are not known.
 
 ## How to run
 
 ```bash
 pip install -r requirements.txt
-python src/collect.py      # documents the NPCI data collection (raw files already in data/raw/)
-python src/clean.py        # data/raw/ -> tidy CSVs in data/clean/
-python src/mdr_model.py    # sizing + scenarios -> outputs/scenarios.xlsx
-python src/charts.py       # -> outputs/charts/*.png
-jupyter nbconvert --to notebook --execute --inplace notebooks/upi_mdr_analysis.ipynb
+python src/clean.py               # raw NPCI JSON -> monthly CSVs
+python src/questions_1_to_4.py    # -> outputs/questions_1_to_4.xlsx
+python src/export_powerbi.py      # -> powerbi/upi_mdr_powerbi_data.xlsx
 ```
 
-## Optional: Power BI dashboard
+To rebuild the dashboard, load **only** `powerbi/upi_mdr_powerbi_data.xlsx` into Power BI and
+follow [powerbi/README.md](powerbi/README.md).
 
-In Power BI Desktop, load **only** `powerbi/upi_mdr_powerbi_data.xlsx` (Get data > Excel
-workbook, tick all six sheets, Load). Follow `powerbi/README.md` to build the three pages.
-Regenerate the file with `python src/export_powerbi.py`.
+## Notes: still to do
 
-## Next steps
+**Dashboard**
+- [ ] Add a donut of merchant value by fee type, and a category table
+- [ ] Add the chart of revenue if some payments avoid the fee
+- [ ] Add a text note on the revenue page that the fee is postponed
+- [ ] Replace column names such as `cost_cr` with plain labels
+- [ ] Save the `.pbix` file to `powerbi/`
 
-- Secondary analysis (P2P vs P2M trend, ticket-size trend, before/after check) is partly
-  covered in `sql/analysis.sql` (queries 4, 1, 8) but limited by the ticket-size data gap.
-- With transaction-level data (not just aggregated monthly totals), the next step would be
-  comparing MDR-affected and exempt merchants' UPI usage before and after the fee starts,
-  rather than inferring it from assumption ranges.
-- RBI Payment System Indicators and PhonePe Pulse (state/district detail) were left out to
-  keep this build inside its ~2-hour scope — both are optional extensions.
+**Analysis**
+- [ ] Get more months of payment-size data
+- [ ] Confirm the fee rules against NPCI's own FAQ
+- [ ] Compare the fee with merchants' profit margins by business type
+- [ ] Compare before and after once the fee starts
+
+## Earlier version
+
+The first version assumed the payment-size shares before the data above was found, and its
+revenue and switching figures should not be used. It remains in `src/mdr_model.py`,
+`src/charts.py`, `sql/analysis.sql`, `notebooks/`, `outputs/charts/` and
+`outputs/scenarios.xlsx`.

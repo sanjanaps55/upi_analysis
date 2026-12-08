@@ -26,6 +26,10 @@ Scope collected: April 2024 – October 2026 (31 months), which exceeds the 24-m
    off the rendered table (screenshot-verified) rather than the JSON response. Everything else in
    `npci_monthly_banks_raw.json` comes straight from the JSON API.
 
+> **Update, December 2026:** item 2 is out of date. Payment-size bands attributed to NPCI are
+> listed at https://dataful.in/datasets/24392/; August and September 2026 merchant rows are in
+> `data/clean/upi_merchant_size.csv`.
+
 2. **NPCI does not publish a monthly ticket-size (transaction value bucket) series.** The
    `upi_ticket_size.csv` schema calls for `<=500`, `500-2000`, `>2000` buckets by month, by P2P/P2M
    type. Checked and ruled out:
