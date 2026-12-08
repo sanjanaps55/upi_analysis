@@ -1,42 +1,27 @@
-# Executive summary — Who pays for "free" UPI?
+# Executive summary: who pays for "free" UPI?
 
-**Question.** From 15 October 2026, NPCI charges a 0.4% merchant fee (MDR, capped at ₹300)
-on person-to-merchant UPI payments above ₹2,000 — a merchant-side fee, not a tax on UPI;
-customers pay nothing. Does this small, exempt-heavy segment raise enough to fund UPI's
-running cost, and is it large enough to push merchants or customers away from the rail?
+**Question.** Would the proposed 0.4% merchant fee on UPI payments above ₹2,000 cover the
+cost of running merchant payments?
 
-**What the data shows (NPCI, Apr 2024 – Oct 2026, 31 months).** UPI volume has grown from
-13.3 billion to 25.5 billion transactions a month over this window (+91%), while the average
-ticket size has fallen from ~₹1,477 to ~₹1,238. P2M (merchant) payments consistently make up
-~63% of transaction volume but only ~30% of rupee value — smaller, more frequent payments —
-while P2P transfers carry the larger average ticket.
+**Status.** The fee was due on 15 October 2026 and was postponed. It has not started, so all
+revenue figures are estimates.
 
-**Sizing the MDR.** NPCI does not publish a monthly breakdown of transactions by value
-bucket, so the share of P2M volume/value above ₹2,000 is modelled as a low/base/high
-assumption (documented in `docs/assumptions.md`), anchored to the one public data point
-available: NPCI's CEO stating ~96% of all UPI transactions are below ₹2,000. On that basis,
-the MDR-eligible slice is an estimated ~10% of P2M transactions but ~35% of P2M value in the
-three months before the fee took effect (Jul–Sep 2026).
+**Finding 1: a few payments carry most of the money.** In September 2026, merchant payments
+above ₹2,000 were 4% of merchant payments by number and 67% by value (₹5.94 lakh crore).
 
-**Revenue estimate.** Applying the MDR rate, the ₹300 cap, the flat-₹5 rate for railways/
-telecom/insurance/fuel, and an exemption for small QR merchants, the model estimates
-**₹8,650 – 18,630 crore a year** (base case: **~₹13,600 crore**) — covering **42% – 90%**
-of UPI's ₹20,700 crore annual operating cost (base case: **~66%**).
+**Finding 2: the fee would cover most of the cost, not all of it.**
 
-**Switching risk.** A LocalCircles survey found 53% of respondents would move away from UPI
-above ₹3,000 if large merchants faced MDR — a stated-intent ceiling, not a forecast. Modelling
-that as a switching rate against the MDR-eligible segment, annual revenue falls from ₹13,600
-crore (0% switching) to ₹6,390 crore (53% switching) — operating-cost coverage falling from
-~66% to ~31%. Because the fee only applies to the segment that can switch away, revenue falls
-faster than the headline switching rate — the fee could partly defeat itself.
+| Case | Share paying full fee (assumed) | Revenue a year | Cost covered | Years to break even, flat cost | Cost +10% a year |
+|---|---|---|---|---|---|
+| Low | 40% | ₹10,700 cr | 52% | 3.4 | 6.8 |
+| Base | 53% | ₹14,700 cr | 71% | 1.8 | 3.6 |
+| High | 65% | ₹18,400 cr | 89% | 0.6 | 1.2 |
 
-**Main limitation.** All figures above the pure volume/value totals rest on assumption ranges,
-not measured NPCI data, because NPCI does not publish ticket-size buckets monthly. The data is
-also aggregated nationally and monthly, so this analysis can show correlation around the 15 Oct
-change but not prove causation. October 2026 results are early/provisional; November 2026 data
-was not yet available at build time.
+The comparison is with an estimated ₹20,700 crore a year. Covering it today would need about
+75% of the value above ₹2,000 to pay the full fee.
 
-**Bottom line.** The MDR likely covers a meaningful but incomplete share of UPI's running
-cost even in the base case, and that coverage is sensitive to how many affected merchants or
-customers actually move away — which is the single biggest unresolved question this analysis
-could not answer with aggregated public data alone.
+**How much to trust this.** Payment sizes are measured. The share paying the full fee is
+assumed, the cost is an unaudited estimate, and break-even is a simple growth calculation
+that ignores people avoiding the fee.
+
+**Next.** Narrow the full-fee share, and measure real behaviour once the fee starts.

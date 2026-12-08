@@ -6,3 +6,5 @@ venv/
 *.egg-info/
 .DS_Store
 # large raw files over 20MB are excluded manually when added
+# RBI report: cited by link in powerbi/README.md
+data/raw/*.pdf

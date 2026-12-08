@@ -1,0 +1,7 @@
+fiscal_year,month,transaction_type,transaction_size,value,volume
+2026-27,August,P2M,Rupees 0-500,143251.31,13338.61
+2026-27,August,P2M,Rupees 501-2000,152204.52,1551.00
+2026-27,August,P2M,Above 2000 Rupees,599864.86,620.40
+2026-27,September,P2M,Rupees 0-500,141917.9424,13249.3257
+2026-27,September,P2M,Rupees 501-2000,150787.8138,1370.6199
+2026-27,September,P2M,Above 2000 Rupees,594281.3838,609.1644
